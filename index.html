@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сколько стоит? · Игра 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:      #0F1923;
+  --ink2:     #2C3E50;
+  --muted:    #7B8FA6;
+  --line:     #E4EAF0;
+  --bg:       #F5F7FA;
+  --white:    #FFFFFF;
+  --teal:     #00A98F;
+  --teal-lt:  #E6F7F4;
+  --orange:   #F07030;
+  --orange-lt:#FEF0E8;
+  --red:      #E63950;
+  --red-lt:   #FDECEE;
+  --green:    #1DB37B;
+  --green-lt: #E6F8F0;
+  --gold:     #F5A623;
+  --gold-lt:  #FEF6E6;
+  --blue:     #2D7DD2;
+  --blue-lt:  #EAF2FC;
+}
+html, body { height: 100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(circle at 15% 85%, rgba(0,169,143,0.06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(240,112,48,0.05) 0%, transparent 40%);
+  pointer-events: none; z-index: 0;
+}
+
+/* SCREENS */
+.screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+.screen.active { display: block; }
+#intro.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* INTRO */
+#intro { padding: 60px 24px; text-align: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--teal-lt); color: var(--teal);
+  border: 1px solid rgba(0,169,143,0.25); border-radius: 100px;
+  padding: 6px 18px; font-size: 11px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 36px;
+}
+.intro-h {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(42px, 8vw, 80px);
+  font-weight: 800; line-height: 1.0; color: var(--ink);
+  margin-bottom: 20px; letter-spacing: -2px;
+}
+.intro-h em { font-style: normal; color: var(--teal); }
+.intro-sub {
+  font-size: 17px; color: var(--muted); max-width: 500px;
+  line-height: 1.7; font-weight: 400; margin-bottom: 56px;
+}
+.intro-cards {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  justify-content: center; margin-bottom: 56px; max-width: 600px;
+}
+.intro-card {
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: 16px; padding: 20px 24px; text-align: left;
+  flex: 1; min-width: 150px;
+}
+.ic-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+.ic-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+.ic-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--ink); }
+.btn-go {
+  background: var(--ink); color: var(--white); border: none;
+  border-radius: 14px; padding: 18px 52px;
+  font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: all 0.25s; letter-spacing: -0.3px;
+}
+.btn-go:hover { background: var(--teal); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,169,143,0.25); }
+
+/* HEADER */
+.app-header {
+  background: var(--white); border-bottom: 1px solid var(--line);
+  padding: 16px 32px; display: flex; align-items: center;
+  justify-content: space-between; position: sticky; top: 0; z-index: 100;
+}
+.app-logo {
+  font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800;
+  color: var(--ink); display: flex; align-items: center; gap: 10px;
+}
+.logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+.scenario-tag {
+  background: var(--teal-lt); color: var(--teal);
+  border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+}
+.btn-next-scenario {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 16px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+  font-weight: 600; color: var(--ink2); cursor: pointer; transition: all 0.2s;
+}
+.btn-next-scenario:hover { background: var(--ink); color: var(--white); }
+
+/* CONTENT */
+.content { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* TASK CARD */
+.task-card {
+  background: var(--ink); border-radius: 20px; padding: 32px 36px;
+  margin-bottom: 32px; display: flex; align-items: center;
+  justify-content: space-between; gap: 24px; position: relative; overflow: hidden;
+  transition: all 0.4s ease;
+}
+.task-card::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: rgba(0,169,143,0.12);
+}
+.task-left { flex: 1; position: relative; }
+.task-eyebrow {
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+  color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;
+}
+.task-title {
+  font-family: 'Syne', sans-serif; font-size: clamp(20px, 4vw, 34px);
+  font-weight: 800; color: var(--white); line-height: 1.2; margin-bottom: 8px;
+}
+.task-sub { font-size: 14px; color: rgba(255,255,255,0.5); }
+.task-badge {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px; padding: 20px 28px; text-align: center; flex-shrink: 0;
+}
+.task-num {
+  font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 800;
+  color: var(--white); line-height: 1; margin-bottom: 4px;
+}
+.task-num-label { font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+/* PLAYER INPUTS */
+.players-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+@media (max-width: 600px) { .players-grid { grid-template-columns: 1fr; } }
+.player-card {
+  background: var(--white); border: 2px solid var(--line);
+  border-radius: 20px; padding: 24px 20px; transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.player-top-accent {
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  border-radius: 20px 20px 0 0; opacity: 0; transition: opacity 0.3s;
+}
+.player-card:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(0,169,143,0.08); }
+.player-card:focus-within .player-top-accent { opacity: 1; }
+.player-avatar {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 16px;
+}
+.player-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.player-role { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+.price-input-wrap { position: relative; }
+.price-input {
+  width: 100%; background: var(--bg); border: 1.5px solid var(--line);
+  border-radius: 10px; padding: 12px 48px 12px 14px;
+  font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700;
+  color: var(--ink); outline: none; transition: all 0.2s;
+  -moz-appearance: textfield;
+}
+.price-input::-webkit-outer-spin-button, .price-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.price-input:focus { border-color: var(--teal); background: var(--white); }
+.price-suffix {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; font-weight: 700; color: var(--muted); pointer-events: none;
+}
+.player-badge {
+  display: none; margin-top: 12px; padding: 6px 12px; border-radius: 8px;
+  font-size: 12px; font-weight: 700; align-items: center; gap: 5px;
+}
+.player-badge.show { display: flex; animation: fadeUp 0.3s ease; }
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+/* PANEL */
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 28px; }
+.panel-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 24px; }
+
+/* COST FIELDS */
+.cost-field {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--line); gap: 16px;
+}
+.cost-field:last-child { border-bottom: none; }
+.cost-label-main { font-size: 14px; font-weight: 600; color: var(--ink); }
+.cost-label-sub  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.cost-input {
+  border: 1.5px solid var(--line); border-radius: 8px;
+  padding: 9px 14px; font-family: 'Syne', sans-serif; font-size: 15px;
+  font-weight: 700; color: var(--ink); text-align: right; width: 130px;
+  outline: none; transition: border-color 0.2s; -moz-appearance: textfield; background: var(--white);
+}
+.cost-input::-webkit-outer-spin-button, .cost-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.cost-input:focus { border-color: var(--orange); }
+
+/* CALC BTN */
+.calc-section { display: flex; justify-content: center; margin-bottom: 32px; }
+.btn-calc {
+  background: linear-gradient(135deg, var(--teal), #009B80); color: var(--white);
+  border: none; border-radius: 14px; padding: 18px 56px;
+  font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800;
+  cursor: pointer; transition: all 0.25s; letter-spacing: -0.3px;
+  display: flex; align-items: center; gap: 10px;
+}
+.btn-calc:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(0,169,143,0.3); }
+
+/* RESULTS */
+.results-wrap { display: none; }
+.results-wrap.show { display: block; animation: fadeUp 0.5s ease; }
+
+/* BEP HERO */
+.bep-hero {
+  background: linear-gradient(135deg, #0F1923 0%, #1A2E44 100%);
+  border-radius: 20px; padding: 36px 40px; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 40px; flex-wrap: wrap;
+}
+.bep-main { flex: 1; min-width: 200px; }
+.bep-eyebrow {
+  font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4);
+  text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 12px;
+}
+.bep-value {
+  font-family: 'Syne', sans-serif; font-size: clamp(32px,6vw,52px);
+  font-weight: 800; color: var(--white); line-height: 1; margin-bottom: 8px;
+}
+.bep-value span { color: var(--teal); }
+.bep-breakdown { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+.bep-stats { display: flex; gap: 24px; flex-wrap: wrap; }
+.bep-stat { text-align: center; }
+.bep-stat-val {
+  font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800;
+  color: var(--white); display: block; line-height: 1; margin-bottom: 6px;
+}
+.bep-stat-val.ok { color: var(--teal); }
+.bep-stat-val.warn { color: var(--gold); }
+.bep-stat-val.bad { color: var(--red); }
+.bep-stat-label { font-size: 11px; color: rgba(255,255,255,0.35); font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; }
+
+/* COMPARISON */
+.comparison-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+@media (max-width: 600px) { .comparison-grid { grid-template-columns: 1fr; } }
+.cmp-card {
+  border-radius: 18px; padding: 24px 20px; border: 2px solid transparent;
+  position: relative; overflow: hidden;
+}
+.cmp-card.profit  { background: var(--green-lt);  border-color: rgba(29,179,123,0.3); }
+.cmp-card.warning { background: var(--gold-lt);   border-color: rgba(245,166,35,0.3); }
+.cmp-card.loss    { background: var(--red-lt);    border-color: rgba(230,57,80,0.3); }
+.cmp-card.empty   { background: var(--bg);        border-color: var(--line); }
+.cmp-avatar {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 12px;
+}
+.cmp-card.profit  .cmp-avatar { background: rgba(29,179,123,0.15); }
+.cmp-card.warning .cmp-avatar { background: rgba(245,166,35,0.15); }
+.cmp-card.loss    .cmp-avatar { background: rgba(230,57,80,0.12); }
+.cmp-card.empty   .cmp-avatar { background: var(--line); }
+.cmp-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.cmp-price { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 8px; line-height: 1; }
+.cmp-card.profit  .cmp-price { color: var(--green); }
+.cmp-card.warning .cmp-price { color: var(--gold);  }
+.cmp-card.loss    .cmp-price { color: var(--red);   }
+.cmp-card.empty   .cmp-price { color: var(--muted); }
+.cmp-verdict { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.cmp-card.profit  .cmp-verdict { color: var(--green); }
+.cmp-card.warning .cmp-verdict { color: var(--gold);  }
+.cmp-card.loss    .cmp-verdict { color: var(--red);   }
+.cmp-card.empty   .cmp-verdict { color: var(--muted); }
+.cmp-diff {
+  font-size: 12px; font-weight: 600; margin-top: 8px;
+  padding: 4px 10px; border-radius: 6px; display: inline-block;
+}
+.cmp-card.profit  .cmp-diff { background: rgba(29,179,123,0.15); color: var(--green); }
+.cmp-card.warning .cmp-diff { background: rgba(245,166,35,0.15);  color: var(--gold);  }
+.cmp-card.loss    .cmp-diff { background: rgba(230,57,80,0.12);   color: var(--red);   }
+.winner-crown { position: absolute; top: 12px; right: 14px; font-size: 22px; }
+
+/* BAR CHART */
+.bar-chart-wrap {
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: 20px; padding: 28px; margin-bottom: 24px;
+}
+.bars-outer {
+  position: relative; height: 200px; margin-bottom: 12px;
+}
+.bep-line {
+  position: absolute; left: 0; right: 0;
+  border-top: 2px dashed rgba(230,57,80,0.5);
+  display: flex; align-items: center;
+  pointer-events: none;
+}
+.bep-line-label {
+  background: var(--red-lt); color: var(--red);
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+  white-space: nowrap;
+}
+.bars {
+  display: flex; align-items: flex-end; gap: 12px;
+  height: 100%; padding-bottom: 0;
+  border-bottom: 2px solid var(--line);
+}
+.bar-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; height: 100%; justify-content: flex-end;
+}
+.bar-val { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; color: var(--ink2); text-align: center; white-space: nowrap; }
+.bar-fill { width: 100%; border-radius: 8px 8px 0 0; min-height: 6px; }
+.bar-profit  { background: linear-gradient(180deg, var(--green), rgba(29,179,123,0.55)); }
+.bar-warning { background: linear-gradient(180deg, var(--gold),  rgba(245,166,35,0.55)); }
+.bar-loss    { background: linear-gradient(180deg, var(--red),   rgba(230,57,80,0.55));  }
+.bar-bep     { background: linear-gradient(180deg, #5A6A85, rgba(90,106,133,0.55)); }
+.bar-label   { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; margin-top: 6px; }
+
+.chart-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.legend-dot  { width: 10px; height: 10px; border-radius: 3px; }
+
+/* INSIGHT */
+.insight-box {
+  background: var(--teal-lt); border: 1px solid rgba(0,169,143,0.25);
+  border-radius: 16px; padding: 20px 24px; display: flex; gap: 16px; align-items: flex-start;
+}
+.insight-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+.insight-title { font-size: 14px; font-weight: 700; color: var(--teal); margin-bottom: 6px; }
+.insight-text  { font-size: 14px; color: var(--ink2); line-height: 1.7; }
+.insight-text strong { color: var(--ink); font-weight: 700; }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes barGrow {
+  from { transform: scaleY(0); transform-origin: bottom; }
+  to   { transform: scaleY(1); }
+}
+.pop { animation: fadeUp 0.35s ease; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO ══════════════════════════════════════ -->
+<div id="intro" class="screen active">
+  <div class="chip">💰 Мастер-класс · Игра 2</div>
+  <h1 class="intro-h">Сколько <em>стоит?</em></h1>
+  <p class="intro-sub">
+    Трое называют цену одной и той же услуги.<br>
+    Ведущий вводит реальную себестоимость.<br>
+    Видим — у кого прибыль, у кого убыток.
+  </p>
+  <div class="intro-cards">
+    <div class="intro-card"><span class="ic-icon">👥</span><div class="ic-label">Участники</div><div class="ic-val">3 игрока</div></div>
+    <div class="intro-card"><span class="ic-icon">🎲</span><div class="ic-label">Сценарии</div><div class="ic-val">7 заданий</div></div>
+    <div class="intro-card"><span class="ic-icon">⏱</span><div class="ic-label">Время</div><div class="ic-val">~10 мин</div></div>
+  </div>
+  <button class="btn-go" onclick="startGame()">Начать игру →</button>
+</div>
+
+<!-- ══ GAME ════════════════════════════════════════ -->
+<div id="game" class="screen">
+  <div class="app-header">
+    <div class="app-logo"><div class="logo-dot"></div>Сколько стоит?</div>
+    <div class="scenario-tag" id="header-tag">Сценарий 1 / 7</div>
+    <button class="btn-next-scenario" onclick="nextScenario()">Следующий →</button>
+  </div>
+
+  <div class="content">
+
+    <!-- TASK -->
+    <div class="task-card" id="task-card">
+      <div class="task-left">
+        <div class="task-eyebrow" id="task-eyebrow">ЗАДАНИЕ 01 / 07</div>
+        <div class="task-title" id="task-title">Разработка лендинга для стартапа</div>
+        <div class="task-sub" id="task-sub">Каждый называет свою цену — потом считаем себестоимость</div>
+      </div>
+      <div class="task-badge">
+        <div class="task-num" id="task-num">1</div>
+        <div class="task-num-label">раунд</div>
+      </div>
+    </div>
+
+    <!-- PLAYERS -->
+    <div class="section-label">Цены участников</div>
+    <div class="players-grid">
+      <div class="player-card" id="pc-1">
+        <div class="player-top-accent" style="background:var(--teal);"></div>
+        <div class="player-avatar" style="background:#E6F7F4;">😤</div>
+        <div class="player-name" id="pname-1">Алибек</div>
+        <div class="player-role">Называет первым</div>
+        <div class="price-input-wrap">
+          <input class="price-input" id="p1" type="number" placeholder="0" min="0">
+          <span class="price-suffix">₸</span>
+        </div>
+        <div class="player-badge" id="badge-1"></div>
+      </div>
+      <div class="player-card" id="pc-2">
+        <div class="player-top-accent" style="background:var(--orange);"></div>
+        <div class="player-avatar" style="background:#FEF0E8;">😊</div>
+        <div class="player-name" id="pname-2">Гульнара</div>
+        <div class="player-role">Называет второй</div>
+        <div class="price-input-wrap">
+          <input class="price-input" id="p2" type="number" placeholder="0" min="0">
+          <span class="price-suffix">₸</span>
+        </div>
+        <div class="player-badge" id="badge-2"></div>
+      </div>
+      <div class="player-card" id="pc-3">
+        <div class="player-top-accent" style="background:var(--blue);"></div>
+        <div class="player-avatar" style="background:#EAF2FC;">🤔</div>
+        <div class="player-name" id="pname-3">Айдос</div>
+        <div class="player-role">Называет третьим</div>
+        <div class="price-input-wrap">
+          <input class="price-input" id="p3" type="number" placeholder="0" min="0">
+          <span class="price-suffix">₸</span>
+        </div>
+        <div class="player-badge" id="badge-3"></div>
+      </div>
+    </div>
+
+    <!-- COST + NAMES -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-title">🧮 Себестоимость</div>
+        <div class="cost-field">
+          <div><div class="cost-label-main">Часов на проект</div><div class="cost-label-sub">Реальные трудозатраты</div></div>
+          <input class="cost-input" id="hours" type="number" value="40" min="1">
+        </div>
+        <div class="cost-field">
+          <div><div class="cost-label-main">Ставка ₸ / час</div><div class="cost-label-sub">Минимальная рыночная</div></div>
+          <input class="cost-input" id="rate" type="number" value="2500" min="100">
+        </div>
+        <div class="cost-field">
+          <div><div class="cost-label-main">Доп. расходы ₸</div><div class="cost-label-sub">Инструменты, связь</div></div>
+          <input class="cost-input" id="extra" type="number" value="10000" min="0">
+        </div>
+        <div class="cost-field">
+          <div><div class="cost-label-main">Налог %</div><div class="cost-label-sub">ИП РК — обычно 3–10%</div></div>
+          <input class="cost-input" id="tax" type="number" value="3" min="0" max="100">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🎭 Имена участников</div>
+        <div class="cost-field">
+          <div class="cost-label-main">Участник 1</div>
+          <input class="cost-input" id="name1" type="text" value="Алибек" style="text-align:left;font-size:14px;font-family:'DM Sans',sans-serif;">
+        </div>
+        <div class="cost-field">
+          <div class="cost-label-main">Участник 2</div>
+          <input class="cost-input" id="name2" type="text" value="Гульнара" style="text-align:left;font-size:14px;font-family:'DM Sans',sans-serif;">
+        </div>
+        <div class="cost-field">
+          <div class="cost-label-main">Участник 3</div>
+          <input class="cost-input" id="name3" type="text" value="Айдос" style="text-align:left;font-size:14px;font-family:'DM Sans',sans-serif;">
+        </div>
+        <div style="margin-top:20px;padding:16px;background:var(--bg);border-radius:12px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;">Формула BEP</div>
+          <div style="font-size:13px;color:var(--ink2);line-height:1.8;">
+            (Часы × Ставка + Доп. расходы) × (1 + Налог%)<br>
+            <span style="color:var(--teal);font-weight:700;">= Минимальная цена без убытка</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALC -->
+    <div class="calc-section">
+      <button class="btn-calc" onclick="calculate()">
+        <span>Рассчитать результат</span>
+        <span style="font-size:20px;">→</span>
+      </button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-wrap" id="results-wrap">
+      <div class="section-label">Результаты</div>
+
+      <div class="bep-hero">
+        <div class="bep-main">
+          <div class="bep-eyebrow">Точка безубытка (минимальная цена)</div>
+          <div class="bep-value"><span id="bep-val">0</span> ₸</div>
+          <div class="bep-breakdown" id="bep-breakdown"></div>
+        </div>
+        <div class="bep-stats" id="bep-stats"></div>
+      </div>
+
+      <div class="section-label">Сравнение цен участников</div>
+      <div class="comparison-grid" id="comparison-grid"></div>
+
+      <div class="bar-chart-wrap">
+        <div class="panel-title">📊 Визуализация</div>
+        <div class="bars-outer" id="bars-outer">
+          <div class="bep-line" id="bep-line">
+            <div class="bep-line-label" id="bep-line-label">BEP</div>
+          </div>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#5A6A85;opacity:0.6;"></div>BEP (минимум)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div>Прибыль</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold);"></div>На грани</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red);"></div>Убыток</div>
+        </div>
+      </div>
+
+      <div class="insight-box">
+        <span class="insight-icon">💡</span>
+        <div>
+          <div class="insight-title">Главный урок этого раунда</div>
+          <div class="insight-text" id="insight-text"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SCENARIOS = [
+  { title:'Разработка лендинга для стартапа', sub:'5 экранов, мобильная адаптация', hours:40, rate:2500, extra:10000, tax:3,
+    insight:'Большинство фрилансеров называют цену «по ощущениям». <strong>Правило: цена = себестоимость × 2 минимум</strong> — иначе не остаётся ни на налоги, ни на форс-мажор.' },
+  { title:'Финансовая модель для инвестора', sub:'Прогноз 3 года: P&L, Cash Flow, BEP', hours:24, rate:5000, extra:5000, tax:3,
+    insight:'<strong>Клиент платит не за часы — за снижение риска.</strong> Если инвестор получит финансирование, ваша работа стоила в разы дороже. Value-based цена — ваш инструмент.' },
+  { title:'SMM-стратегия на 3 месяца', sub:'Контент-план, 30 постов, аналитика', hours:60, rate:1500, extra:15000, tax:5,
+    insight:'Демпинг убивает весь рынок. <strong>Если конкурент берёт 20 000 ₸ — он работает в убыток или делает плохо.</strong> Объясняй ценность, не снижай цену.' },
+  { title:'Бухгалтерское сопровождение: 1 месяц', sub:'Учёт ИП, налоговая отчётность, ЭЦП', hours:20, rate:3000, extra:3000, tax:3,
+    insight:'Бухгалтерия — это <strong>модель подписки.</strong> 10 клиентов × 60 000 ₸ = 600 000 ₸/мес стабильного дохода. Предсказуемый MRR — мечта любого бизнеса.' },
+  { title:'Дизайн логотипа и брендбука', sub:'3 варианта логотипа, брендбук 20 стр.', hours:30, rate:3500, extra:5000, tax:3,
+    insight:'<strong>Дизайн — это интеллектуальная собственность.</strong> Ценностное ценообразование: спроси «сколько стоит неудачный ребрендинг для бизнеса?» Ответ определит правильную цену.' },
+  { title:'Разработка мобильного приложения (MVP)', sub:'iOS/Android, базовый функционал, 3 экрана', hours:120, rate:4000, extra:30000, tax:3,
+    insight:'<strong>Без предоплаты 50% — не начинай.</strong> 3 месяца работы до получения денег — классическая причина кассового разрыва у молодых IT-компаний.' },
+  { title:'Консультация по бизнес-плану (4 часа)', sub:'Анализ, рекомендации, структурированный отчёт', hours:6, rate:8000, extra:2000, tax:3,
+    insight:'<strong>4 часа с клиентом ≠ 4 часа работы:</strong> подготовка, анализ, отчёт — умножай на 1.5–2. Ставка 8 000+ ₸/час = норма для сертифицированного эксперта.' },
+];
+
+let idx = 0;
+
+function startGame() {
+  idx = 0;
+  document.getElementById('intro').classList.remove('active');
+  document.getElementById('game').classList.add('active');
+  loadScenario();
+}
+
+function loadScenario() {
+  const s = SCENARIOS[idx];
+  document.getElementById('task-eyebrow').textContent = `ЗАДАНИЕ ${pad(idx+1)} / ${pad(SCENARIOS.length)}`;
+  document.getElementById('task-title').textContent   = s.title;
+  document.getElementById('task-sub').textContent     = s.sub;
+  document.getElementById('task-num').textContent     = idx + 1;
+  document.getElementById('header-tag').textContent   = `Сценарий ${idx+1} / ${SCENARIOS.length}`;
+
+  document.getElementById('hours').value = s.hours;
+  document.getElementById('rate').value  = s.rate;
+  document.getElementById('extra').value = s.extra;
+  document.getElementById('tax').value   = s.tax;
+
+  ['p1','p2','p3'].forEach(id => document.getElementById(id).value = '');
+  [1,2,3].forEach(i => {
+    const b = document.getElementById(`badge-${i}`);
+    b.classList.remove('show');
+    b.innerHTML = '';
+  });
+
+  syncNames();
+  document.getElementById('results-wrap').classList.remove('show');
+
+  const card = document.getElementById('task-card');
+  card.style.opacity = '0';
+  card.style.transform = 'translateY(12px)';
+  requestAnimationFrame(() => {
+    card.style.transition = 'all 0.4s ease';
+    card.style.opacity = '1';
+    card.style.transform = 'translateY(0)';
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextScenario() {
+  idx = (idx + 1) % SCENARIOS.length;
+  loadScenario();
+}
+
+function syncNames() {
+  [1,2,3].forEach(i => {
+    const v = document.getElementById(`name${i}`).value.trim() || `Участник ${i}`;
+    document.getElementById(`pname-${i}`).textContent = v;
+  });
+}
+document.addEventListener('input', e => {
+  if (['name1','name2','name3'].includes(e.target.id)) syncNames();
+});
+
+function calculate() {
+  syncNames();
+  const hours = +document.getElementById('hours').value || 0;
+  const rate  = +document.getElementById('rate').value  || 0;
+  const extra = +document.getElementById('extra').value || 0;
+  const tax   = +document.getElementById('tax').value   || 0;
+
+  const timeCost = hours * rate;
+  const subtotal = timeCost + extra;
+  const taxAmt   = Math.round(subtotal * tax / 100);
+  const bep      = subtotal + taxAmt;
+
+  const prices = [
+    +document.getElementById('p1').value || 0,
+    +document.getElementById('p2').value || 0,
+    +document.getElementById('p3').value || 0,
+  ];
+  const names = [1,2,3].map(i => document.getElementById(`name${i}`).value.trim() || `Участник ${i}`);
+  const avatars = ['😤','😊','🤔'];
+
+  // Show
+  const wrap = document.getElementById('results-wrap');
+  wrap.classList.add('show');
+
+  // BEP hero
+  document.getElementById('bep-val').textContent = fmt(bep);
+  document.getElementById('bep-breakdown').innerHTML =
+    `Трудозатраты: ${fmt(timeCost)} ₸ &nbsp;·&nbsp; Доп. расходы: ${fmt(extra)} ₸ &nbsp;·&nbsp; Налог ${tax}%: ${fmt(taxAmt)} ₸`;
+
+  const valid = prices.filter(v=>v>0);
+  const avg   = valid.length ? Math.round(valid.reduce((a,b)=>a+b)/valid.length) : 0;
+  const best  = valid.length ? Math.max(...valid) : 0;
+  const bestMargin = best ? Math.round((best-bep)/best*100) : 0;
+
+  document.getElementById('bep-stats').innerHTML = `
+    <div class="bep-stat">
+      <span class="bep-stat-val ${avg>=bep?'ok':'bad'}">${avg?fmt(avg)+'₸':'—'}</span>
+      <div class="bep-stat-label">Средняя цена</div>
+    </div>
+    <div class="bep-stat">
+      <span class="bep-stat-val ${best>=bep?'ok':'bad'}">${best?fmt(best)+' ₸':'—'}</span>
+      <div class="bep-stat-label">Макс. цена</div>
+    </div>
+    <div class="bep-stat">
+      <span class="bep-stat-val ${bestMargin>=20?'ok':bestMargin>=0?'warn':'bad'}">${best?bestMargin+'%':'—'}</span>
+      <div class="bep-stat-label">Лучшая маржа</div>
+    </div>`;
+
+  // Comparison cards
+  const cmpGrid = document.getElementById('comparison-grid');
+  cmpGrid.innerHTML = names.map((name,i) => {
+    const price = prices[i];
+    if (!price) return `
+      <div class="cmp-card empty" style="animation:fadeUp 0.4s ease ${i*0.1}s both">
+        <div class="cmp-avatar">🤷</div>
+        <div class="cmp-name">${name}</div>
+        <div class="cmp-price">—</div>
+        <div class="cmp-verdict">Не указал цену</div>
+      </div>`;
+
+    const diff = price - bep;
+    const pct  = Math.round(diff/bep*100);
+    const isTop = price === Math.max(...prices.filter(v=>v>0)) && diff>0;
+
+    let cls, verdict, icon;
+    if (diff > bep*0.3)  { cls='profit';  verdict='Хорошая маржа';     icon='✅'; }
+    else if (diff >= 0)  { cls='warning'; verdict='Минимальная маржа'; icon='⚠️'; }
+    else                 { cls='loss';    verdict='Убыток';             icon='❌'; }
+
+    const diffStr = diff>=0 ? `+${fmt(diff)} ₸ (+${pct}%)` : `${fmt(diff)} ₸ (${pct}%)`;
+
+    // player badge
+    const badge = document.getElementById(`badge-${i+1}`);
+    badge.classList.add('show');
+    badge.style.background = diff>0?'var(--green-lt)':diff===0?'var(--gold-lt)':'var(--red-lt)';
+    badge.style.color = diff>0?'var(--green)':diff===0?'var(--gold)':'var(--red)';
+    badge.innerHTML = icon + ' ' + verdict;
+
+    return `
+      <div class="cmp-card ${cls}" style="animation:fadeUp 0.4s ease ${i*0.1}s both">
+        ${isTop?'<div class="winner-crown">👑</div>':''}
+        <div class="cmp-avatar">${avatars[i]}</div>
+        <div class="cmp-name">${name}</div>
+        <div class="cmp-price">${fmt(price)} ₸</div>
+        <div class="cmp-verdict">${icon} ${verdict}</div>
+        <div class="cmp-diff">${diffStr}</div>
+      </div>`;
+  }).join('');
+
+  // Bar chart
+  renderBars(bep, prices, names, avatars);
+
+  // Insight
+  document.getElementById('insight-text').innerHTML = SCENARIOS[idx].insight;
+
+  setTimeout(() => {
+    document.getElementById('results-wrap').scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 200);
+}
+
+function renderBars(bep, prices, names, avatars) {
+  const allVals = [bep, ...prices.filter(v=>v>0)];
+  const maxVal  = Math.max(...allVals) * 1.18;
+  const H = 170; // px
+
+  const items = [
+    { label:'BEP', val:bep, cls:'bar-bep', emoji:'📉' },
+    ...prices.map((v,i) => ({ label:names[i], val:v, cls:barCls(v,bep), emoji:avatars[i] }))
+  ].filter(it=>it.val>0);
+
+  // BEP line position
+  const bepPct = (bep/maxVal)*100;
+  const bepTopPx = H * (1 - bep/maxVal);
+  const bepLine = document.getElementById('bep-line');
+  bepLine.style.top = bepTopPx + 'px';
+  document.getElementById('bep-line-label').textContent = `BEP: ${fmt(bep)} ₸`;
+
+  const barsEl = document.getElementById('bars');
+  barsEl.innerHTML = items.map((it,i) => {
+    const h = Math.max(6, Math.round((it.val/maxVal)*H));
+    return `
+      <div class="bar-item">
+        <div class="bar-val">${fmt(it.val)}</div>
+        <div class="bar-fill ${it.cls}" style="height:0;transition:height 0.7s cubic-bezier(.4,0,.2,1) ${i*0.1}s" data-h="${h}"></div>
+        <div class="bar-label">${it.emoji} ${it.label}</div>
+      </div>`;
+  }).join('');
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    barsEl.querySelectorAll('.bar-fill').forEach(b => {
+      b.style.height = b.dataset.h + 'px';
+    });
+  }));
+}
+
+function barCls(price, bep) {
+  if (!price) return 'bar-bep';
+  const diff = price - bep;
+  if (diff > bep*0.3) return 'bar-profit';
+  if (diff >= 0)       return 'bar-warning';
+  return 'bar-loss';
+}
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('ru-RU');
+}
+
+function pad(n) {
+  return String(n).padStart(2,'0');
+}
+</script>
+</body>
+</html>
